@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار تقييم المعرفة - شركة عصفور</title>
+<style>
+  :root{
+    --primary:#0056b3;
+    --primary-dark:#003d82;
+    --bg:#f4f4f9;
+    --card:#ffffff;
+    --correct:#e6f7ee;
+    --correct-border:#28a745;
+    --wrong:#fdecea;
+    --wrong-border:#dc3545;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin:0;
+    padding:30px 15px;
+    background:var(--bg);
+    color:#222;
+  }
+  .container{
+    max-width:800px;
+    margin:auto;
+    background:var(--card);
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.08);
+  }
+  .header{
+    text-align:center;
+    border-bottom:3px solid var(--primary);
+    margin-bottom:25px;
+    padding-bottom:15px;
+  }
+  .header h1{color:var(--primary-dark); margin:0 0 5px;}
+  .header h2{margin:0; font-weight:normal; color:#555;}
+
+  .employee-data{
+    border:1px solid #ddd;
+    padding:18px;
+    margin-bottom:22px;
+    border-radius:8px;
+    background:#fafbff;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .employee-data label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:5px;
+    font-size:0.95em;
+  }
+  .employee-data input{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:1em;
+    font-family:inherit;
+  }
+  .full-width{grid-column:1 / -1;}
+
+  .instructions{
+    background:#e9f5ff;
+    padding:15px 18px;
+    border-right:5px solid var(--primary);
+    margin-bottom:25px;
+    border-radius:4px;
+  }
+  .instructions h3{margin-top:0; color:var(--primary-dark);}
+  .instructions ul{margin:0; padding-right:20px;}
+
+  .progress-wrap{
+    position:sticky; top:0;
+    background:var(--card);
+    padding:10px 0 15px;
+    z-index:5;
+  }
+  .progress-bar{
+    height:10px;
+    background:#e0e0e0;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--primary);
+    transition:width 0.3s ease;
+  }
+  .progress-text{
+    text-align:center;
+    font-size:0.9em;
+    color:#666;
+    margin-top:6px;
+  }
+
+  .question{
+    margin-bottom:22px;
+    padding:18px;
+    border:1px solid #eee;
+    border-radius:8px;
+    transition:box-shadow 0.2s;
+  }
+  .question:hover{box-shadow:0 2px 10px rgba(0,0,0,0.05);}
+  .question-text{
+    font-weight:bold;
+    font-size:1.08em;
+    margin-bottom:12px;
+  }
+  .options{list-style:none; padding:0; margin:0;}
+  .options li{margin-bottom:10px;}
+  .options label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background 0.15s, border-color 0.15s;
+  }
+  .options label:hover{background:#f0f6ff; border-color:var(--primary);}
+  .options input[type="radio"]{
+    accent-color:var(--primary);
+    width:18px; height:18px; flex-shrink:0;
+  }
+  .options input[type="radio"]:checked + span{font-weight:bold;}
+  .options label.selected{
+    background:#eaf2ff;
+    border-color:var(--primary);
+  }
+
+  .question.correct{background:var(--correct); border-color:var(--correct-border);}
+  .question.wrong{background:var(--wrong); border-color:var(--wrong-border);}
+  .result-tag{
+    display:inline-block;
+    margin-top:10px;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:0.85em;
+    font-weight:bold;
+  }
+  .result-tag.correct-tag{background:var(--correct-border); color:#fff;}
+  .result-tag.wrong-tag{background:var(--wrong-border); color:#fff;}
+  .correct-answer-note{
+    margin-top:8px;
+    font-size:0.9em;
+    color:#28a745;
+    font-weight:bold;
+  }
+
+  .btn-row{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+  }
+  button{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:14px 35px;
+    font-size:1.05em;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:inherit;
+    transition:background 0.2s, transform 0.1s;
+  }
+  button:hover{background:var(--primary-dark);}
+  button:active{transform:scale(0.98);}
+  button.secondary{background:#6c757d;}
+  button.secondary:hover{background:#545b62;}
+  button:disabled{background:#ccc; cursor:not-allowed;}
+
+  #score-summary{
+    display:none;
+    text-align:center;
+    padding:25px;
+    border-radius:10px;
+    margin-bottom:25px;
+    font-size:1.1em;
+  }
+  #score-summary.pass{background:var(--correct); border:2px solid var(--correct-border);}
+  #score-summary.fail{background:var(--wrong); border:2px solid var(--wrong-border);}
+  #score-summary h2{margin:0 0 10px;}
+  #score-summary .big-score{font-size:2.2em; font-weight:bold; margin:5px 0;}
+
+  .error-msg{
+    color:var(--wrong-border);
+    background:var(--wrong);
+    padding:10px 15px;
+    border-radius:6px;
+    margin-bottom:15px;
+    display:none;
+    font-weight:bold;
+  }
+
+  @media(max-width:600px){
+    .employee-data{grid-template-columns:1fr;}
+    .container{padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>شركة عصفور</h1>
+    <h2>اختبار تقييم المعرفة</h2>
+  </div>
+
+  <div class="employee-data">
+    <div>
+      <label for="emp-name">اسم الموظف</label>
+      <input type="text" id="emp-name" placeholder="اكتب اسمك بالكامل">
+    </div>
+    <div>
+      <label for="emp-code">الكود الوظيفي</label>
+      <input type="text" id="emp-code" placeholder="الكود الوظيفي">
+    </div>
+    <div>
+      <label for="emp-dept">القسم</label>
+      <input type="text" id="emp-dept" placeholder="القسم">
+    </div>
+    <div>
+      <label for="emp-title">المسمى الوظيفي</label>
+      <input type="text" id="emp-title" placeholder="المسمى الوظيفي">
+    </div>
+  </div>
+
+  <div class="instructions">
+    <h3>تعليمات الاختبار</h3>
+    <ul>
+      <li>يتكون الاختبار من (10) أسئلة اختيار من متعدد.</li>
+      <li>لكل سؤال إجابة صحيحة واحدة فقط.</li>
+      <li>اقرأ السؤال جيدًا قبل اختيار الإجابة.</li>
+      <li>بعد الانتهاء اضغط زر "تسليم الاختبار" لمعرفة نتيجتك فورًا.</li>
+    </ul>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">تم الإجابة على 0 من 10 أسئلة</div>
+  </div>
+
+  <div class="error-msg" id="error-msg">من فضلك أجب على جميع الأسئلة قبل التسليم.</div>
+
+  <div id="score-summary">
+    <h2>نتيجتك</h2>
+    <div class="big-score" id="score-value">0 / 10</div>
+    <div id="score-message"></div>
+  </div>
+
+  <form id="quiz-form"></form>
+
+  <div class="btn-row">
+    <button type="button" id="submit-btn">تسليم الاختبار</button>
+    <button type="button" id="reset-btn" class="secondary" style="display:none;">إعادة الاختبار</button>
+    <button type="button" id="key-btn" class="secondary">عرض الإجابات النموذجية</button>
+  </div>
+
+  <div id="answer-key-section" style="display:none; margin-top:30px;">
+    <h2>جدول الإجابات النموذجية</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:0.95em;">
+      <thead>
+        <tr style="background:var(--primary,#0056b3); color:#fff;">
+          <th style="padding:10px; border:1px solid #ddd;">رقم السؤال</th>
+          <th style="padding:10px; border:1px solid #ddd;">الإجابة الصحيحة</th>
+          <th style="padding:10px; border:1px solid #ddd;">نص الإجابة</th>
+        </tr>
+      </thead>
+      <tbody id="answer-key-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "1- ما هو تعريف النموذج اللغوي الكبير (LLM)؟",
+    options: [
+      "واجهة برمجية تتيح لتطبيقين التواصل مع بعضهما.",
+      "نظام ذكاء اصطناعي مدرب على كميات ضخمة من النصوص لفهم وتوليد اللغة.",
+      "أداة لتخزين الكود المصدري وإدارة تغييرات المشروع.",
+      "بروتوكول يربط المساعدات الذكية بالأدوات والخدمات الخارجية."
+    ],
+    correct: 1
+  },
+  {
+    q: "2- أي نموذج من نماذج \"كلود\" يُعد الخيار المتوازن الذي يوفر جودة رائعة وسرعة يومية؟",
+    options: ["أوبس (Opus)", "هايكو (Haiku)", "سونيت (Sonnet)", "جيميناي (Gemini)"],
+    correct: 2
+  },
+  {
+    q: "3- ما هي المكونات الثلاثة الأساسية لبناء \"أمر\" (Prompt) احترافي وفعال؟",
+    options: [
+      "الدور، المهمة، والقيود.",
+      "التاريخ، الموقع، والميزانية.",
+      "الاسم، الكود، والقسم.",
+      "البحث، التحليل، والترجمة."
+    ],
+    correct: 0
+  },
+  {
+    q: "4- في منصة الأتمتة n8n، ما هي العقدة التي تبدأ دائماً أي سير عمل (Workflow)؟",
+    options: [
+      "عقدة الكود (Code Node).",
+      "عقدة المشغّل (Trigger Node).",
+      "عقدة الوكيل الذكي (AI Agent Node).",
+      "عقدة الدمج (Merge Node)."
+    ],
+    correct: 1
+  },
+  {
+    q: "5- ماذا نطلق على الحالة التي يذكر فيها الذكاء الاصطناعي معلومة خاطئة أو مخترعة بثقة تامة؟",
+    options: ["الأتمتة", "الاسترجاع", "الهلوسة", "البرمجة"],
+    correct: 2
+  },
+  {
+    q: "6- ما هي وظيفة تقنية \"التوليد المعزز بالاسترجاع\" (RAG)؟",
+    options: [
+      "تحويل النصوص إلى مقاطع فيديو تلقائياً.",
+      "دمج نموذج الذكاء الاصطناعي مع نظام بحث لاسترداد مستندات محددة قبل الإجابة.",
+      "تشغيل الأكواد البرمجية في خلفية التطبيق.",
+      "توليد صور فنية بناءً على وصف نصي بسيط."
+    ],
+    correct: 1
+  },
+  {
+    q: "7- أي من الخيارات التالية يمثل استخداماً لـ \"الموصلات\" (Connectors) في كلود؟",
+    options: [
+      "وضع تعليمات مخصصة لتنسيق رسائل الإيميل.",
+      "ربط كلود بتطبيقات خارجية مثل Google Drive أو Slack.",
+      "اختيار موديل \"سونيت\" بدلاً من \"هايكو\".",
+      "تفعيل خاصية البحث في الويب للتحقق من الأخبار الحالية."
+    ],
+    correct: 1
+  },
+  {
+    q: "8- ما هو نوع الذكاء الاصطناعي الذي نستخدمه فعلياً في تطبيقاتنا اليوم؟",
+    options: [
+      "الذكاء الاصطناعي العام (AGI).",
+      "الذكاء الاصطناعي الفائق (ASI).",
+      "الذكاء الاصطناعي الضيق (Narrow AI).",
+      "لا شيء مما سبق."
+    ],
+    correct: 2
+  },
+  {
+    q: "9- ما هي الطريقة الأكثر أماناً عند الرغبة في استخدام إحصائية أنشأها الذكاء الاصطناعي؟",
+    options: [
+      "وضعها مباشرة في التقارير الرسمية لضمان السرعة.",
+      "التحقق منها من مصدر موثوق ثانٍ أولاً.",
+      "افتراض صحتها طالما كُتبت بصياغة دقيقة.",
+      "الطلب من الذكاء الاصطناعي أن يؤكد صحة إحصائيته."
+    ],
+    correct: 1
+  },
+  {
+    q: "10- في n8n، أي مشغّل (Trigger) يُستخدم لتشغيل سير العمل عند إرسال بيانات من تطبيق خارجي عبر رابط URL فريد؟",
+    options: [
+      "مشغّل الجدولة (Schedule Trigger).",
+      "المشغّل اليدوي (Manual Trigger).",
+      "مشغّل الـ Webhook.",
+      "مشغّل النموذج (Form Trigger)."
+    ],
+    correct: 2
+  }
+];
+
+const letters = ["أ", "ب", "ج", "د"];
+const form = document.getElementById('quiz-form');
+const submitBtn = document.getElementById('submit-btn');
+const resetBtn = document.getElementById('reset-btn');
+const errorMsg = document.getElementById('error-msg');
+const scoreSummary = document.getElementById('score-summary');
+const scoreValue = document.getElementById('score-value');
+const scoreMessage = document.getElementById('score-message');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+
+let submitted = false;
+
+function renderQuestions(){
+  form.innerHTML = '';
+  questions.forEach((item, qIndex) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.id = 'q-' + qIndex;
+
+    const qText = document.createElement('div');
+    qText.className = 'question-text';
+    qText.textContent = item.q;
+    qDiv.appendChild(qText);
+
+    const ul = document.createElement('ul');
+    ul.className = 'options';
+
+    item.options.forEach((opt, oIndex) => {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      label.setAttribute('for', 'q' + qIndex + '_o' + oIndex);
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + qIndex;
+      input.id = 'q' + qIndex + '_o' + oIndex;
+      input.value = oIndex;
+      input.addEventListener('change', () => {
+        ul.querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+        updateProgress();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = letters[oIndex] + ') ' + opt;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+
+    qDiv.appendChild(ul);
+    form.appendChild(qDiv);
+  });
+}
+
+function updateProgress(){
+  let answered = 0;
+  questions.forEach((item, qIndex) => {
+    if(form.querySelector('input[name="q' + qIndex + '"]:checked')) answered++;
+  });
+  const pct = Math.round((answered / questions.length) * 100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = 'تم الإجابة على ' + answered + ' من ' + questions.length + ' أسئلة';
+  return answered;
+}
+
+function gradeQuiz(){
+  const answered = updateProgress();
+  if(answered < questions.length){
+    errorMsg.style.display = 'block';
+    errorMsg.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  errorMsg.style.display = 'none';
+
+  let score = 0;
+  questions.forEach((item, qIndex) => {
+    const qDiv = document.getElementById('q-' + qIndex);
+    const selected = form.querySelector('input[name="q' + qIndex + '"]:checked');
+    const selectedIndex = parseInt(selected.value, 10);
+    const isCorrect = selectedIndex === item.correct;
+    if(isCorrect) score++;
+
+    qDiv.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    // disable further changes
+    qDiv.querySelectorAll('input[type="radio"]').forEach(inp => inp.disabled = true);
+
+    const tag = document.createElement('div');
+    tag.className = 'result-tag ' + (isCorrect ? 'correct-tag' : 'wrong-tag');
+    tag.textContent = isCorrect ? 'إجابة صحيحة ✔' : 'إجابة خاطئة ✘';
+    qDiv.appendChild(tag);
+
+    if(!isCorrect){
+      const note = document.createElement('div');
+      note.className = 'correct-answer-note';
+      note.textContent = 'الإجابة الصحيحة: ' + letters[item.correct] + ') ' + item.options[item.correct];
+      qDiv.appendChild(note);
+    }
+  });
+
+  scoreValue.textContent = score + ' / ' + questions.length;
+  const pct = Math.round((score / questions.length) * 100);
+  scoreSummary.className = pct >= 60 ? 'pass' : 'fail';
+  scoreSummary.style.display = 'block';
+  scoreMessage.textContent = pct >= 60
+    ? 'أحسنت! لقد اجتزت الاختبار بنسبة ' + pct + '%.'
+    : 'للأسف لم تجتز الاختبار (' + pct + '%). ننصحك بمراجعة المادة التدريبية.';
+  scoreSummary.scrollIntoView({behavior:'smooth', block:'start'});
+
+  submitted = true;
+  submitBtn.style.display = 'none';
+  resetBtn.style.display = 'inline-block';
+}
+
+function resetQuiz(){
+  submitted = false;
+  scoreSummary.style.display = 'none';
+  errorMsg.style.display = 'none';
+  submitBtn.style.display = 'inline-block';
+  resetBtn.style.display = 'none';
+  renderQuestions();
+  updateProgress();
+}
+
+submitBtn.addEventListener('click', gradeQuiz);
+resetBtn.addEventListener('click', resetQuiz);
+
+const keyBtn = document.getElementById('key-btn');
+const keySection = document.getElementById('answer-key-section');
+const keyBody = document.getElementById('answer-key-body');
+
+function renderAnswerKey(){
+  keyBody.innerHTML = '';
+  questions.forEach((item, qIndex) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td style="padding:10px; border:1px solid #ddd; text-align:center;">' + (qIndex+1) + '</td>' +
+      '<td style="padding:10px; border:1px solid #ddd; text-align:center; font-weight:bold;">' + letters[item.correct] + '</td>' +
+      '<td style="padding:10px; border:1px solid #ddd;">' + item.options[item.correct] + '</td>';
+    keyBody.appendChild(tr);
+  });
+}
+
+let keyVisible = false;
+keyBtn.addEventListener('click', () => {
+  keyVisible = !keyVisible;
+  if(keyVisible){
+    renderAnswerKey();
+    keySection.style.display = 'block';
+    keyBtn.textContent = 'إخفاء الإجابات النموذجية';
+    keySection.scrollIntoView({behavior:'smooth', block:'start'});
+  } else {
+    keySection.style.display = 'none';
+    keyBtn.textContent = 'عرض الإجابات النموذجية';
+  }
+});
+
+renderQuestions();
+updateProgress();
+</script>
+
+</body>
+</html>
